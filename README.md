@@ -17,7 +17,7 @@ The package contains
 ## B. Getting started using git
 
 ```
-git clone https://github.com/aischlena/MLinvitroTox.git
+git clone https://github.com/HollenderGroup/MLinvitroTox.git
 cd MLinvitroTox
 
 python -m venv .venv
