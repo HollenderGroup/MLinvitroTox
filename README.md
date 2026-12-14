@@ -14,19 +14,14 @@ The package contains
 - scripts for users to run the models on their data
 
 
-## B. Getting started using git
+## B. Getting started using pip
 
 ```
-git clone https://github.com/HollenderGroup/MLinvitroTox.git
-cd MLinvitroTox
-
-python -m venv .venv
-source .venv/Scripts/activate
-
-python -m pip install --upgrade pip
-python -m pip install .
+pip install mlinvitrotox
 
 mlinvitrotox --help
+
+mlinvitrotox run -m models_v3 -i fingerprint_file.csv -o results/toxpred.csv
 ```
 
 
