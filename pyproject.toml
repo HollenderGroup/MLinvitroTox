@@ -1,6 +1,6 @@
 [project]
 name = "MLinvitroTox"
-version = "2.0.0"
+version = "2.0.1"
 description = "MLinvitroTox performs high-throughput hazard-based prioritization of high-resolution mass spectrometry data."
 authors = [
     { name = "Lena Aisch", email = "lena.aisch@eawag.ch" },

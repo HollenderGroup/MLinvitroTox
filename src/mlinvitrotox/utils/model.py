@@ -92,35 +92,59 @@ class Model:
                 break
 
         # Default model directory inside the repository
-        default_value = project_root / "results"
+        default_value = Path(click.get_app_dir("mlinvitrotox")) / "model_cache"
         default_value.mkdir(parents=True, exist_ok=True)
 
-        # Optional configuration override
         appdir = Path(click.get_app_dir("mlinvitrotox"))
         appdir.mkdir(parents=True, exist_ok=True)
 
         toml_file = appdir / "config.toml"
 
+        # Default model cache: AppData/Roaming/mlinvitrotox/model_cache
+        default_value = appdir / "model_cache"
+
+        # Load existing configuration
         if toml_file.exists():
             with open(toml_file, "r") as file:
                 config = toml.load(file)
 
             model_cache = Path(
                 config.get("model_cache", str(default_value))
-            )
+            ).expanduser()
         else:
-            config = {"model_cache": str(default_value)}
-
-            with open(toml_file, "w") as file:
-                toml.dump(config, file)
-
+            config = {}
             model_cache = default_value
 
+        model_cache = Path(
+            click.prompt(
+                "Where should the model be downloaded?",
+                default=str(model_cache),
+                show_default=True,
+                type=click.Path(
+                file_okay=False,
+                    dir_okay=True,
+                    writable=True,
+                    path_type=Path,
+                    resolve_path=False,
+                    allow_dash=False,
+                ),
+            )
+        ).expanduser()
+
+        # Create directory if it does not exist
         model_cache.mkdir(parents=True, exist_ok=True)
 
+        # Save selected directory in config.toml
+        config["model_cache"] = str(model_cache)
+
+        with open(toml_file, "w") as file:
+            toml.dump(config, file)
+
+        # Model download destination
         local_filename = model_cache / f"{model_name}.itox"
 
-        print(f"Model directory: {model_cache.resolve()}")
+        print(f"\nModel directory: {model_cache.resolve()}")
+        print(f"Downloading model: {model_name}")
 
         # Avoid downloading an existing model again
         if local_filename.exists():

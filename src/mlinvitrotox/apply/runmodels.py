@@ -3,6 +3,13 @@ from pathlib import Path
 import click
 
 import sys
+import warnings
+
+warnings.filterwarnings(
+    "ignore",
+    message=".*If you are loading a serialized model.*",
+    category=UserWarning
+)
 
 # Project root:
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -14,7 +21,6 @@ sys.path.insert(0, str(SRC_PATH))
 import mlinvitrotox.utils.predict as predict
 from mlinvitrotox.utils.model import Model
 
-MODELS_DIR = PROJECT_ROOT / "data" / "results" / "models"
 ### add option to choose the aeids based on mechanistic targets
 
 @click.command("run")
@@ -79,16 +85,19 @@ def run_models(model, input, id, aeid, mechanistic_target, signal_direction, out
     """
     Run models on molecular fingerprints.
     """
-    model_path = Path(model)
+    model_path = Path(model).expanduser()
 
     # First check whether the model exists at the supplied path.
-    if not model_path.exists():
-        # Then check the package's local models directory.
-        local_model_path = MODELS_DIR / model_path
+    if not model_path.exists() and not model_path.is_absolute():
+
+        # Check the application model cache.
+        model_cache = Path(click.get_app_dir("mlinvitrotox")) / "model_cache"
+
+        local_model_path = model_cache / model_path.name
 
         if local_model_path.exists():
             model_path = local_model_path
-        elif not model_path.is_absolute():
+        else:
             # Keep only the model filename for the Zenodo download.
             model_path = Path(model_path.name)
 
